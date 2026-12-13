@@ -1,0 +1,64 @@
+@font-face { font-family: "Clefs"; src: url("fonts/clefs.woff2") format("woff2"); font-display: block; }
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5f0; --panel: #fffdf8; --ink: #1d1b18; --muted: #6f6a61; --rule: #e4dfd4; --hover: #efebe2; --accent: #8a3b12;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #171614; --panel: #1e1d1a; --ink: #ece8df; --muted: #a29c90; --rule: #2e2c28; --hover: #26241f; --accent: #e0915f; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+header, main { max-width: 792px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+header { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding-top: env(safe-area-inset-top); }
+main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+h1 { font: 600 20px var(--serif); margin: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.btn { border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 116px; }
+.btn:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mus { position: relative; background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.mus svg { display: block; }
+.mus.playing { cursor: pointer; }
+#scroller { position: absolute; top: 0; bottom: 0; right: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#scroller::-webkit-scrollbar { display: none; }
+.st, .ledger { stroke: var(--ink); stroke-width: 1.1; opacity: .75; }
+.clef { fill: var(--ink); font-family: "Clefs"; }
+.acc { fill: var(--ink); font-family: "Clefs"; }
+.note ellipse { fill: var(--ink); } .note .stem { stroke: var(--ink); stroke-width: 1.4; }
+.bar { stroke: var(--accent); stroke-width: 2; opacity: .8; }
+.name { fill: var(--accent); font: 600 15px var(--sans); text-anchor: middle; opacity: 0; transition: opacity .15s; }
+.shown .name { opacity: 1; }
+
+.pick { cursor: pointer; outline: none; }
+.pick .hit { fill: transparent; }
+.pick ellipse { fill: var(--panel); stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 2.5 2; }
+.pick .ledger { opacity: .3; }
+.pick .name { opacity: .55; fill: var(--muted); font-size: 11px; font-weight: 400; }
+.pick[aria-checked="true"] ellipse { fill: var(--ink); stroke: var(--ink); stroke-dasharray: none; }
+.pick[aria-checked="true"] .ledger { opacity: .75; }
+.pick[aria-checked="true"] .name { opacity: 1; fill: var(--accent); font-weight: 600; }
+@media (hover: hover) { .pick:hover .hit { fill: var(--hover); } }
+.pick:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+
+.controls { display: flex; align-items: center; gap: 16px; margin: 14px 0 0; }
+.controls label { flex: 1; font-size: 13px; color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.bulk { display: flex; gap: 8px; }
+.bulk.off { visibility: hidden; }
+#settings { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 8px; }
+h2 { font: 600 17px var(--serif); margin: 10px 0 0; }
+.row { margin-top: 14px; } .row > .label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.toggles label { position: relative; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 15px; font-size: 14px; cursor: pointer; background: var(--panel); }
+.toggles label:has(:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.toggles label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggles input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+select { width: 100%; border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; padding: 10px; min-height: 44px; }

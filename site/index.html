@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notedrift</title>
+<meta name="description" content="Sight-reading practice: pick your notes, name them as they scroll by.">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Notedrift">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Notedrift</h1><button class="btn" id="install" hidden></button></header>
+<main>
+  <div class="mus" id="mus"><svg id="staff"></svg><div id="scroller" hidden><svg id="picker"></svg></div></div>
+  <div class="controls">
+    <button class="btn primary" id="play"></button>
+    <label><span id="speed-label"></span><input type="range" id="speed" min="6" max="120" step="2"></label>
+  </div>
+  <p class="muted" id="hint" aria-live="polite"></p>
+  <div class="bulk" id="bulk"><button class="btn" id="all"></button><button class="btn" id="none"></button></div>
+  <section id="settings"></section>
+  <p class="muted" id="ios" hidden></p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
