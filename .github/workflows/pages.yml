@@ -11,6 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm test
+      - name: Version the addresses, so a browser never pairs a new page with old cached files
+        run: |
+          sed -i -E "s/(style\.css|app\.js)\"/\1?v=${GITHUB_SHA::8}\"/" site/index.html
+          sed -i -E "s/(notes|i18n)\.js\"/\1.js?v=${GITHUB_SHA::8}\"/" site/app.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
