@@ -8,7 +8,7 @@
 @media (prefers-color-scheme: dark) {
   :root { --paper: #171614; --panel: #1e1d1a; --ink: #ece8df; --muted: #a29c90; --rule: #2e2c28; --hover: #26241f; --accent: #e0915f; }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
 button, input, select { font: inherit; color: inherit; }
@@ -24,7 +24,7 @@ h1 { font: 600 20px var(--serif); margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .mus { position: relative; background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .mus svg { display: block; }
 .mus.playing { cursor: pointer; }
 .st, .ledger { stroke: var(--ink); stroke-width: 1.1; opacity: .75; }
@@ -52,8 +52,10 @@ h1 { font: 600 20px var(--serif); margin: 0; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 main.split { display: flex; flex-direction: column; }   /* the staff's height changes there: the play button stays put above it */
 .split .controls { order: -1; margin: 0 0 12px; }
-.bulk { display: flex; gap: 8px; }
-.bulk.off { visibility: hidden; }
+.bulk { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip { border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); padding: 8px 14px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip[aria-pressed="mixed"] { border: 1px dashed var(--ink); }
 #settings { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 8px; }
 h2 { font: 600 17px var(--serif); margin: 10px 0 0; }
 .row { margin-top: 14px; } .row > .label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }

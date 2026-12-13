@@ -22,7 +22,11 @@
     <label><span id="speed-label"></span><input type="range" id="speed" min="6" max="120" step="2"></label>
   </div>
   <p class="muted" id="hint" aria-live="polite"></p>
-  <div class="bulk" id="bulk"><button class="btn" id="all"></button><button class="btn" id="none"></button></div>
+  <div id="bulk">
+    <div class="bulk"><button class="btn" id="all"></button><button class="btn" id="none"></button></div>
+    <div class="bulk" id="zones"></div>
+    <div class="bulk" id="octaves"></div>
+  </div>
   <section id="settings"></section>
   <p class="muted" id="ios" hidden></p>
 </main>

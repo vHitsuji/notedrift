@@ -42,3 +42,25 @@ export function noteName(d, acc, notation, octave) {
   const a = acc === 1 ? (iroha ? "嬰" : "♯") : acc === -1 ? (iroha ? "変" : "♭") : "";
   return (iroha ? a + base : base + a) + (octave ? Math.floor(d / 7) : "");
 }
+
+// the shortcuts: notes without ledger lines, those below, those above, then each octave the clefs reach
+export function groups(clefs) {
+  const all = clefs.flatMap(clef => STEPS.map(p => ({ clef, p, octave: Math.floor((CLEF[clef].bottom + p) / 7) })));
+  return [
+    { id: "staff", notes: all.filter(n => n.p > -2 && n.p < 10) },
+    { id: "below", notes: all.filter(n => n.p <= -2) },
+    { id: "above", notes: all.filter(n => n.p >= 10) },
+    ...[...new Set(all.map(n => n.octave))].sort((a, b) => a - b)
+      .map(octave => ({ id: `octave-${octave}`, octave, notes: all.filter(n => n.octave === octave) })),
+  ];
+}
+// "true" when every note of the group is on, "false" when none is, "mixed" in between (as aria-pressed has it)
+export function groupState(picked, notes) {
+  const on = notes.filter(n => picked[n.clef].includes(n.p)).length;
+  return on === notes.length ? "true" : on ? "mixed" : "false";
+}
+export function setGroup(picked, notes, on) {
+  const out = { ...picked };
+  for (const { clef, p } of notes) out[clef] = STEPS.filter(q => q === p ? on : out[clef].includes(q));
+  return out;
+}

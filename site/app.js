@@ -1,7 +1,7 @@
 // Notes scroll from right to left; a note's name appears once it crosses the bar, so the player names it first and
 // then checks. Paused, the staff shows every note instead, and each can be switched on or off. Everything stays in
 // this browser (localStorage).
-import { CLEF, LEDGERS, NOTATION_LABEL, STEPS, candidates, cleanPicked, draw, noteName } from "./notes.js";
+import { CLEF, LEDGERS, NOTATION_LABEL, STEPS, candidates, cleanPicked, draw, groupState, groups, noteName, setGroup } from "./notes.js";
 import { T, lang } from "./i18n.js";
 
 const $ = id => document.getElementById(id);
@@ -55,6 +55,7 @@ function build() {
   svg.innerHTML = emptyStaves(staves) + brace(staves)
     + `<g id="run"><line class="bar" x1="${barX}" x2="${barX}" y1="4" y2="${H - 4}"/><g id="notes"></g></g>`;
   buildPicker();
+  buildGroups();
   placeClefs();
   notes = []; stale = true;
   show();
@@ -108,10 +109,24 @@ function toggle(el) {
   el.setAttribute("aria-checked", on);
   changed();
 }
-function setAll(on) {
-  for (const c of cfg.clefs) cfg.picked[c] = on ? [...STEPS] : [];
-  for (const el of document.querySelectorAll(".pick")) el.setAttribute("aria-checked", on);
+function setNotes(list, on) {
+  cfg.picked = setGroup(cfg.picked, list, on);
+  for (const el of document.querySelectorAll(".pick")) el.setAttribute("aria-checked", cfg.picked[el.dataset.clef].includes(+el.dataset.p));
   changed();
+}
+const setAll = on => setNotes(cfg.clefs.flatMap(clef => STEPS.map(p => ({ clef, p }))), on);
+
+// shortcuts: a group goes on, or off when all of it is on already
+let chips = [];
+function buildGroups() {
+  $("zones").replaceChildren(); $("octaves").replaceChildren();
+  chips = groups(cfg.clefs).map(g => {
+    const el = Object.assign(document.createElement("button"), { className: "chip", textContent: g.octave === undefined ? T.zone[g.id] : T.group(g.octave) });
+    el.dataset.group = g.id;
+    el.onclick = () => setNotes(g.notes, groupState(cfg.picked, g.notes) !== "true");
+    $(g.octave === undefined ? "zones" : "octaves").append(el);
+    return { el, notes: g.notes };
+  });
 }
 
 // ---------------------------------------------------------------- playing
@@ -162,8 +177,8 @@ function show() {
   if (playing && stale) deal();
   $("staff").style.display = playing ? "" : "none";
   $("picker").style.display = playing ? "none" : "";
-  $("bulk").classList.toggle("off", playing);
-  for (const b of $("bulk").children) b.disabled = playing;
+  $("bulk").hidden = playing;
+  for (const c of chips) c.el.setAttribute("aria-pressed", groupState(cfg.picked, c.notes));
   $("play").textContent = playing ? `⏸︎ ${T.pause}` : `▶︎ ${T.play}`;
   $("play").disabled = empty;
   $("hint").textContent = playing ? T.hintPlay : empty ? T.hintNone : T.hintPick;
