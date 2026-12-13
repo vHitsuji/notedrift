@@ -27,8 +27,6 @@ h1 { font: 600 20px var(--serif); margin: 0; }
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .mus svg { display: block; }
 .mus.playing { cursor: pointer; }
-#scroller { position: absolute; top: 0; bottom: 0; right: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-#scroller::-webkit-scrollbar { display: none; }
 .st, .ledger { stroke: var(--ink); stroke-width: 1.1; opacity: .75; }
 .clef { fill: var(--ink); font-family: "Clefs"; }
 .acc { fill: var(--ink); font-family: "Clefs"; }
@@ -46,11 +44,14 @@ h1 { font: 600 20px var(--serif); margin: 0; }
 .pick[aria-checked="true"] .ledger { opacity: .75; }
 .pick[aria-checked="true"] .name { opacity: 1; fill: var(--accent); font-weight: 600; }
 @media (hover: hover) { .pick:hover .hit { fill: var(--hover); } }
+.tight .pick .name { font-size: 9.5px; }
 .pick:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
 
 .controls { display: flex; align-items: center; gap: 16px; margin: 14px 0 0; }
 .controls label { flex: 1; font-size: 13px; color: var(--muted); }
 input[type=range] { width: 100%; accent-color: var(--accent); }
+main.split { display: flex; flex-direction: column; }   /* the staff's height changes there: the play button stays put above it */
+.split .controls { order: -1; margin: 0 0 12px; }
 .bulk { display: flex; gap: 8px; }
 .bulk.off { visibility: hidden; }
 #settings { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 8px; }

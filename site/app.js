@@ -7,7 +7,7 @@ import { T, lang } from "./i18n.js";
 const $ = id => document.getElementById(id);
 const KEY = "notedrift";   // the origin is shared by every site under the same github.io name
 const G = 12;           // staff space, px
-const RX = G * 0.62, LEFT = 54, SPACING = 5.5 * G, COLUMN = 28;
+const RX = G * 0.62, LEFT = 54, SPACING = 5.5 * G;
 const GONE = LEFT + 14;   // where a scrolling note has fully faded out
 const PAD = LEDGERS * G + 2.2 * G, STAFF_H = 4 * G + 2 * PAD + 18;
 
@@ -34,12 +34,15 @@ const y = (st, p) => st.top + 4 * G - p * G / 2;
 const nameY = st => st.top + 4 * G + PAD + 12;
 const hline = (cls, x1, x2, at) => `<line class="${cls}" x1="${x1}" x2="${x2}" y1="${at}" y2="${at}"/>`;
 
-function ledgers(st, p, x) {
+function ledgers(st, p, x, half = RX * 1.7) {
   let s = "";
-  for (let q = -2; q >= p; q -= 2) s += hline("ledger", x - RX * 1.7, x + RX * 1.7, y(st, q));
-  for (let q = 10; q <= p; q += 2) s += hline("ledger", x - RX * 1.7, x + RX * 1.7, y(st, q));
+  for (let q = -2; q >= p; q -= 2) s += hline("ledger", x - half, x + half, y(st, q));
+  for (let q = 10; q <= p; q += 2) s += hline("ledger", x - half, x + half, y(st, q));
   return s;
 }
+const emptyStaves = list => list.map(st => [0, 2, 4, 6, 8].map(p => hline("st", 6, W - 6, y(st, p))).join("")
+  + `<text class="clef" data-clef="${st.clef}" data-top="${st.top}">${CLEF[st.clef].glyph}</text>`).join("");
+const brace = list => list.length > 1 ? `<line class="st" x1="6" x2="6" y1="${list[0].top}" y2="${list.at(-1).top + 4 * G}"/>` : "";
 const head = (x, cy) => `<ellipse cx="${x}" cy="${cy}" rx="${RX}" ry="${G * 0.45}" transform="rotate(-20 ${x} ${cy})"/>`;
 
 function build() {
@@ -49,12 +52,10 @@ function build() {
   barX = LEFT + (W - LEFT) * cfg.bar;
   const svg = $("staff");
   svg.setAttribute("width", W); svg.setAttribute("height", H);
-  svg.innerHTML = staves.map(st => [0, 2, 4, 6, 8].map(p => hline("st", 6, W - 6, y(st, p))).join("")
-      + `<text class="clef" data-clef="${st.clef}" data-top="${st.top}">${CLEF[st.clef].glyph}</text>`).join("")
-    + (staves.length > 1 ? `<line class="st" x1="6" x2="6" y1="${staves[0].top}" y2="${staves.at(-1).top + 4 * G}"/>` : "")
+  svg.innerHTML = emptyStaves(staves) + brace(staves)
     + `<g id="run"><line class="bar" x1="${barX}" x2="${barX}" y1="4" y2="${H - 4}"/><g id="notes"></g></g>`;
+  buildPicker();
   placeClefs();
-  buildPicker(H);
   notes = []; stale = true;
   show();
 }
@@ -63,7 +64,7 @@ function build() {
 function placeClefs() {
   const ctx = document.createElement("canvas").getContext("2d");
   ctx.font = `100px "Clefs"`;
-  for (const el of document.querySelectorAll("#staff .clef")) {
+  for (const el of document.querySelectorAll("#mus .clef")) {
     const c = CLEF[el.dataset.clef], m = ctx.measureText(c.glyph);
     const asc = m.actualBoundingBoxAscent, ink = asc + m.actualBoundingBoxDescent;
     if (!(ink > 0)) continue;
@@ -75,23 +76,30 @@ function placeClefs() {
 }
 
 // ---------------------------------------------------------------- paused: pick the notes
-// Wider than a phone, it scrolls sideways over the fixed staff lines, so each note stays large enough to touch.
-function buildPicker(H) {
-  const box = $("scroller"), svg = $("picker"), room = W - LEFT;
-  const step = Math.max(COLUMN, (room - 12) / STEPS.length), w = Math.max(room, step * STEPS.length + 12);
-  const at = box.scrollWidth > box.clientWidth ? box.scrollLeft : null;
-  box.style.left = `${LEFT}px`;
-  svg.setAttribute("width", w); svg.setAttribute("height", H);
-  svg.innerHTML = staves.map(st => STEPS.map((p, i) => {
-    const x = 6 + step * (i + 0.5), cy = y(st, p), d = CLEF[st.clef].bottom + p;
+// All of them at once. On a phone one line would make them too narrow to touch, so each clef takes two staves there:
+// the lower notes, then the higher ones.
+function buildPicker() {
+  const split = (W - LEFT) / STEPS.length < 24, half = Math.ceil(STEPS.length / 2), rows = [];
+  let H = 0;
+  for (const clef of cfg.clefs) for (const steps of split ? [STEPS.slice(0, half), STEPS.slice(half)] : [STEPS]) {
+    // room above and below: ledger lines where this staff has some, else just the clef sign
+    const above = steps.at(-1) === STEPS.at(-1) ? PAD : 2.2 * G, below = steps[0] === STEPS[0] ? PAD : 2 * G;
+    rows.push({ clef, steps, top: H + above, nameY: H + above + 4 * G + below + 12 });
+    H += above + 4 * G + below + 18;
+  }
+  const left = split ? 50 : LEFT, step = (W - left - 8) / (split ? half : STEPS.length);
+  document.querySelector("main").classList.toggle("split", split);
+  const svg = $("picker");
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.classList.toggle("tight", step < 28 && cfg.octave);
+  svg.innerHTML = emptyStaves(rows) + (split ? "" : brace(rows)) + rows.map(st => st.steps.map((p, i) => {
+    const x = left + step * (i + 0.5), cy = y(st, p), d = CLEF[st.clef].bottom + p;
     return `<g class="pick" role="checkbox" tabindex="0" data-clef="${st.clef}" data-p="${p}" aria-checked="${cfg.picked[st.clef].includes(p)}"
         aria-label="${T.clef[st.clef]} – ${noteName(d, 0, cfg.notation, true)}">
-      <rect class="hit" x="${x - step / 2 + 1}" y="${cy - 22}" width="${step - 2}" height="44" rx="8"/>
-      ${ledgers(st, p, x)}${head(x, cy)}<text class="name" x="${x}" y="${nameY(st)}">${noteName(d, 0, cfg.notation, cfg.octave)}</text></g>`;
+      <rect class="hit" x="${x - step / 2}" y="${cy - 22}" width="${step}" height="44" rx="8"/>
+      ${ledgers(st, p, x, Math.min(RX * 1.7, step / 2 - 1))}${head(x, cy)}<text class="name" x="${x}" y="${st.nameY}">${noteName(d, 0, cfg.notation, cfg.octave)}</text></g>`;
   }).join("")).join("");
-  pickerScroll = at ?? (w - room) / 2;   // first seen from the middle: cut on both sides, it shows there is more
 }
-let pickerScroll = 0;
 
 function changed() { stale = true; save(); show(); }
 function toggle(el) {
@@ -151,12 +159,9 @@ function show() {
   const empty = !pool().length;
   if (empty) playing = false;
   $("mus").classList.toggle("playing", playing);
-  $("run").style.display = playing ? "" : "none";
   if (playing && stale) deal();
-  if (playing && !$("scroller").hidden) pickerScroll = $("scroller").scrollLeft;
-  const opening = !playing && ($("scroller").hidden || pickerScroll != null);
-  $("scroller").hidden = playing;
-  if (opening && pickerScroll != null) { $("scroller").scrollLeft = pickerScroll; pickerScroll = null; }
+  $("staff").style.display = playing ? "" : "none";
+  $("picker").style.display = playing ? "none" : "";
   $("bulk").classList.toggle("off", playing);
   for (const b of $("bulk").children) b.disabled = playing;
   $("play").textContent = playing ? `⏸︎ ${T.pause}` : `▶︎ ${T.play}`;
