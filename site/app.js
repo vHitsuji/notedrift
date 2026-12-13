@@ -8,6 +8,7 @@ const $ = id => document.getElementById(id);
 const KEY = "notedrift";   // the origin is shared by every site under the same github.io name
 const G = 12;           // staff space, px
 const RX = G * 0.62, LEFT = 54, SPACING = 5.5 * G, COLUMN = 28;
+const GONE = LEFT + 14;   // where a scrolling note has fully faded out
 const PAD = LEDGERS * G + 2.2 * G, STAFF_H = 4 * G + 2 * PAD + 18;
 
 // ---------------------------------------------------------------- choices
@@ -128,6 +129,9 @@ function move(n, dx) {
   n.x -= dx;
   n.el.setAttribute("transform", `translate(${n.x} 0)`);
   if (n.x <= barX) n.el.classList.add("shown");
+  // fades out before its sign or name can touch the clef; starts after the bar, so the name is read first
+  const from = Math.min(GONE + 48, barX - 12);
+  n.el.setAttribute("opacity", Math.max(0, Math.min(1, (n.x - GONE) / (from - GONE))));
 }
 function deal() {   // the first note comes soon after the bar, instead of from the far edge
   $("notes").replaceChildren(); notes = []; prev = null; stale = false;
@@ -138,7 +142,7 @@ function frame(t) {
   const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
   last = t;
   for (const n of notes) move(n, cfg.speed / 60 * SPACING * dt);
-  while (notes.length && notes[0].x < LEFT - 10) notes.shift().el.remove();
+  while (notes.length && notes[0].x <= GONE) notes.shift().el.remove();
   while (!notes.length || notes.at(-1).x <= W + SPACING) spawn(notes.length ? notes.at(-1).x + SPACING : W + SPACING);
   requestAnimationFrame(frame);
 }
